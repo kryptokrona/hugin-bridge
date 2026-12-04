@@ -24,6 +24,10 @@
 ## A simple bridge between social platforms and Hugin Messenger.
 
 
+## Replying to a board post
+
+Use Discord’s Reply action on a bridged public post to reply on its original Hugin board. A Hugin reply to a known post appears as a native Discord reply. The bridge remembers the latest 5,000 message pairs in memory. After a restart, or when the parent has fallen out of that history, delivery falls back to an ordinary message. Encrypted group messages use a separate path.
+
 # Technologies
 
 - Node

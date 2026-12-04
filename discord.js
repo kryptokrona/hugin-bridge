@@ -1,4 +1,5 @@
 import DiscordJS, {Intents} from 'discord.js'
+import {boardReplies} from "./boardReplies.js";
 import {config} from "./config.js";
 import dotenv from "dotenv";
 import he from "he";
@@ -75,9 +76,13 @@ export const startDiscord = () => {
         console.log('Logged into Discord')
     })
     
-    client.on('messageCreate', data => {
+    client.on('messageCreate', async data => {
         if (data.channelId === config.DISCORD_CHANNEL_ID && data.author.id !== config.DISCORD_BOT_ID) {
-            sendHuginMessage(data.author.username, (data.content), "Discord")
+            if (!data.content) return
+            const parent = boardReplies.fromDiscord(data.reference?.messageId)
+            const board = parent?.board || "Discord"
+            const hash = await sendHuginMessage(data.author.username, data.content, board, 10000, 1, {reply: parent?.hash})
+            boardReplies.remember(hash, data.id, board)
         }
     })
 }
@@ -116,11 +121,15 @@ client.on('interactionCreate', async (interaction) => {
 })
 
 //Sends message to set CHANNEL_ID
-export const sendDiscordMessage = (nickname, message, board) => {
+export const sendDiscordMessage = async (nickname, message, board, hash, reply) => {
     message = he.decode(message)
     let channel = client.channels.cache.get(config.DISCORD_CHANNEL_ID)
     if (nickname == null) nickname = config.DEFAULT_NICKNAME
-    channel.send(`**${board} | ${nickname}:** ${message}`)
+    const payload = {content: `**${board} | ${nickname}:** ${message}`, allowedMentions: {parse: [], repliedUser: false}}
+    const parent = boardReplies.fromHash(reply)
+    if (parent && parent.board === board) payload.reply = {messageReference: parent.id, failIfNotExists: false}
+    const sent = await channel.send(payload)
+    boardReplies.remember(hash, sent.id, board)
     console.log(`Sent Discord message`)
     console.log(`${board} | ${nickname}: ${message}`)
 }
