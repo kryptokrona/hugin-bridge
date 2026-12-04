@@ -6,5 +6,6 @@ export const config = {
     DISCORD_BOT_ID:'1005518787484856400',
     DEFAULT_NICKNAME: 'Anon',
     BOT_ADDRESS: 'enter address',
-    TELEGRAM_GROUP_ID: '-1001354729641'
+    get TELEGRAM_GROUP_ID() { return process.env.TELEGRAM_GROUP_ID },
+    get TELEGRAM_BOARD() { return process.env.TELEGRAM_BOARD }
 }
