@@ -1,7 +1,7 @@
 import {WebSocket} from "ws";
 import {sendDiscordMessage} from "./discord.js";
 import {config} from "./config.js";
-// import {sendTelegramMessage} from "./telegram.js";
+import {sendTelegramMessage} from "./telegram.js";
 
 const socket = new WebSocket(config.WEBSOCKET_URL);
 
@@ -32,8 +32,8 @@ export const startWebsocket = () => {
             let {message, nickname, board, key} = json
 
             if(config.BOT_ADDRESS !== key) {
+                sendTelegramMessage(nickname, message, board).catch(error => console.error('Telegram delivery failed:', error.name))
                 sendDiscordMessage(nickname, message, board)
-                //sendTelegramMessage(nickname, message)
             }
 
         } catch (err) {

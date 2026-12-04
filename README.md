@@ -24,6 +24,12 @@
 ## A simple bridge between social platforms and Hugin Messenger.
 
 
+## Telegram bridge
+
+Create a bot with BotFather and add it to a group whose members have agreed to relay their messages to a public Hugin board. Disable bot privacy mode for this bot in BotFather and re-add it to the group so it receives ordinary text. Set `TELEGRAM_BOT_TOKEN`, the numeric `TELEGRAM_GROUP_ID` (including its minus sign) and the exact `TELEGRAM_BOARD` in `.env`. Leave these settings empty to run without Telegram.
+
+Text from this group is published on-chain to the named public board with the sender’s display name. Posts from that board are delivered back to the group. Direct messages, protected or forwarded messages, commands, bot posts and non-text updates are skipped.
+
 # Technologies
 
 - Node
