@@ -76,7 +76,7 @@ export const startHugin = async () => {
     }
 }
 
-export const sendHuginMessage = async (nickname, message, board, fee=10000, attempt=1) => {
+export const sendHuginMessage = async (nickname, message, board, fee=10000, attempt=1, options={}) => {
 
     if (attempt > 10) {
       return false;
@@ -99,6 +99,8 @@ export const sendHuginMessage = async (nickname, message, board, fee=10000, atte
             "n": `Discord - ${nickname} `
         };
 
+        if (options.reply) payload_json.r = options.reply
+
         await optimizeMessages()
         payload_hex = toHex(JSON.stringify(payload_json))
 
@@ -118,6 +120,7 @@ export const sendHuginMessage = async (nickname, message, board, fee=10000, atte
             console.log(`Sent Hugin message`)
             console.log(`${nickname}: ${message}`)
             console.log(`Sent transaction, hash ${result.transactionHash}, fee ${WB.prettyPrintAmount(result.fee)}`);
+            return result.transactionHash;
         } else {
             console.log(`Failed to send transaction: ${result.error.toString()}`);
             const new_fee = fee + 500;
@@ -125,7 +128,7 @@ export const sendHuginMessage = async (nickname, message, board, fee=10000, atte
               console.log(`Fee already too high, ignoring subsequent attempts`);
             }
             console.log(`Trying again with fee ${new_fee}.`);
-            sendHuginMessage(nickname, message, board, fee, attempt + 1);
+            return sendHuginMessage(nickname, message, board, fee, attempt + 1, options);
         }
 
     } catch(err) {

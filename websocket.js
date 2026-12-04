@@ -23,7 +23,7 @@ export const startWebsocket = () => {
     })
 
 // Listen for messages
-    socket.addEventListener('message', function (event) {
+    socket.addEventListener('message', async function (event) {
         let data = event.data
 
         try {
@@ -32,7 +32,7 @@ export const startWebsocket = () => {
             let {message, nickname, board, key} = json
 
             if(config.BOT_ADDRESS !== key) {
-                sendDiscordMessage(nickname, message, board)
+                await sendDiscordMessage(nickname, message, board, json.tx_hash, json.reply)
                 //sendTelegramMessage(nickname, message)
             }
 
